@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07121c">
+  <meta name="description" content="ASTRA es un observatorio astronómico 3D estático, con posiciones planetarias JPL aproximadas, reloj global y globo iluminado por geometría solar.">
+  <base href="./">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/astra-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>ASTRA · Observatorio virtual</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ASTRA inicio"><img src="./assets/astra-mark.svg" alt=""><span><b>ASTRA</b><small>OBSERVATORIO VIRTUAL</small></span></a>
+    <div class="top-status"><span class="status-dot"></span><span id="connectionLabel">DATOS LOCALES</span><span class="top-divider"></span><span>WEBGL 2</span><span class="top-divider"></span><span id="modelBadge">JPL · APROX.</span></div>
+    <button id="aboutButton" class="icon-button" type="button" aria-label="Acerca de ASTRA" title="Acerca de ASTRA">i</button>
+  </header>
+
+  <nav class="workspace-nav" aria-label="Espacios de trabajo">
+    <button class="workspace-tab active" data-workspace="solar" type="button"><span>01</span>Sistema solar</button>
+    <button class="workspace-tab" data-workspace="earth" type="button"><span>02</span>Tierra</button>
+    <button class="workspace-tab" data-workspace="observatory" type="button"><span>03</span>Observatorio</button>
+    <button class="workspace-tab" data-workspace="satellites" type="button"><span>04</span>Satélites</button>
+    <button class="workspace-tab" data-workspace="catalog" type="button"><span>05</span>Catálogo</button>
+    <button class="workspace-tab" data-workspace="events" type="button"><span>06</span>Fenómenos</button>
+    <button class="workspace-tab" data-workspace="missions" type="button"><span>07</span>Misiones</button>
+    <button class="workspace-tab" data-workspace="lab" type="button"><span>08</span>Laboratorio</button>
+  </nav>
+
+  <main class="app-layout">
+    <aside class="left-rail panel" aria-label="Navegación y catálogo">
+      <div class="panel-heading"><div><span class="eyebrow">EXPLORADOR</span><h1>Objetos</h1></div><span id="objectCount" class="count-badge">9</span></div>
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" autocomplete="off" placeholder="Buscar cuerpo o ciudad…" aria-label="Buscar cuerpo o ciudad"><kbd>/</kbd></label>
+      <div id="searchResults" class="search-results" hidden></div>
+      <div class="catalog-filter"><span>CUERPOS PRINCIPALES</span><button id="selectAllButton" class="quiet-button" type="button">Limpiar</button></div>
+      <div id="bodyList" class="body-list" role="listbox" aria-label="Cuerpos del sistema solar"></div>
+      <div class="rail-divider"></div>
+      <div class="catalog-filter"><span>CAPAS DEL VISOR</span></div>
+      <label class="switch-row"><span><i class="layer-symbol orbits-symbol"></i>Órbitas</span><input id="orbitsToggle" type="checkbox" checked><b></b></label>
+      <label class="switch-row"><span><i class="layer-symbol grid-symbol"></i>Plano eclíptico</span><input id="gridToggle" type="checkbox" checked><b></b></label>
+      <label class="switch-row"><span><i class="layer-symbol earth-symbol"></i>Mapa Tierra</span><input id="earthLayerToggle" type="checkbox" checked><b></b></label>
+      <div class="source-mini"><span class="source-mark">NE</span><div><b>Natural Earth</b><small>Cartografía local · dominio público</small></div></div>
+    </aside>
+
+    <section class="viewport-panel" aria-label="Visor tridimensional">
+      <div class="viewport-topline">
+        <div class="breadcrumb"><span id="workspaceLabel">SISTEMA SOLAR</span><span class="slash">/</span><b id="viewLabel">VISTA HELIOCÉNTRICA</b></div>
+        <div class="view-actions">
+          <button id="measureButton" class="tool-button" type="button" aria-pressed="false"><span>↔</span>Medir</button>
+          <button id="followButton" class="tool-button" type="button" aria-pressed="false"><span>◎</span>Seguir</button>
+          <button id="homeButton" class="tool-button" type="button"><span>⌂</span>Vista inicial</button>
+        </div>
+      </div>
+      <div id="stage" class="stage">
+        <canvas id="scene" aria-label="Sistema solar tridimensional navegable"></canvas>
+        <div class="stage-corners"><span>J2000 · ECLÍPTICA</span><span id="scaleLabel">ESCALA DE EXPLORACIÓN</span></div>
+        <div class="scale-control glass-card">
+          <div class="control-title"><span>REPRESENTACIÓN</span><button id="scaleModeButton" type="button">Proporciones físicas</button></div>
+          <label class="slider-line"><span>Tamaño visual</span><input id="sizeScale" type="range" min="1" max="500" step="1" value="300"><output id="sizeScaleLabel">×300</output></label>
+          <label class="slider-line"><span>Compresión</span><input id="distanceScale" type="range" min="0" max="100" step="1" value="65"><output id="distanceScaleLabel">65%</output></label>
+          <small id="scaleNote">En exploración, sólo cambia el dibujo. El Sol se limita para dejar libre la órbita de Mercurio; mediciones siempre en AU reales.</small>
+        </div>
+        <div class="canvas-hint"><span class="mouse-glyph">◉</span>Arrastre izq.: girar · rueda: zoom suave · Mayús+rueda: avanzar · WASD/QE: volar · rueda pulsada: trasladar · estrellas de fondo: ilustrativas</div>
+        <div id="selectedTag" class="selected-tag" hidden></div>
+        <div id="measureReadout" class="measure-readout" hidden></div>
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+        <div id="workspaceCard" class="workspace-card" hidden></div>
+        <div class="loading-cover" id="loadingCover"><div class="loading-orbit"><i></i></div><span>Preparando efemérides y globo…</span></div>
+      </div>
+      <div class="timebar">
+        <div class="clock-label"><span class="eyebrow">RELOJ ASTRONÓMICO</span><strong id="clockDisplay">—</strong><small id="clockSubline">UTC · hora de simulación</small></div>
+        <button id="nowButton" class="time-icon-button" type="button" title="Ir al tiempo real" aria-label="Ir al tiempo real">●</button>
+        <button id="playButton" class="play-button" type="button" aria-label="Reproducir tiempo" title="Reproducir">▶</button>
+        <select id="speedSelect" aria-label="Velocidad temporal">
+          <option value="0.000011574">1 s/s</option><option value="0.0416667">1 h/s</option><option value="1">1 d/s</option><option value="30.4369" selected>1 mes/s</option><option value="365.2425">1 año/s</option><option value="3652.425">10 años/s</option><option value="36524.25">100 años/s</option>
+        </select>
+        <button id="reverseButton" class="time-icon-button" type="button" title="Invertir dirección temporal" aria-label="Invertir dirección temporal">↶</button>
+        <div class="date-entry"><input id="simDate" type="text" spellcheck="false" value="" aria-label="Tiempo de simulación UTC"><button id="applyDateButton" class="apply-date-button" type="button">Aplicar UTC</button></div>
+        <div class="jd-readout"><span>JDTDB</span><b id="jdDisplay">—</b></div>
+      </div>
+    </section>
+
+    <aside class="right-rail panel" aria-label="Información científica">
+      <section id="bodyPanel">
+        <div class="panel-heading info-heading"><div><span class="eyebrow">OBJETO SELECCIONADO</span><h2 id="objectName">Tierra</h2></div><button id="objectViewButton" class="round-action" type="button" title="Viajar a este objeto" aria-label="Viajar al objeto">↗</button></div>
+        <div class="object-subhead"><span id="objectType">PLANETA ROCOSO</span><span class="data-quality"><i></i><span id="qualityLabel">APROXIMADO</span></span></div>
+        <p id="objectSummary" class="object-summary">Vista geocéntrica proxy del baricentro Tierra–Luna.</p>
+        <div class="section-caption">ESTADO EN EL TIEMPO SELECCIONADO</div>
+        <div class="data-grid">
+          <div><span>Dist. heliocéntrica</span><b id="helioDistance">—</b></div>
+          <div><span>Dist. geocéntrica</span><b id="geoDistance">—</b></div>
+          <div><span>Velocidad orbital</span><b id="orbitalSpeed">—</b></div>
+          <div><span>Aceleración</span><b id="orbitalAcceleration">—</b></div>
+          <div><span>Perihelio</span><b id="perihelion">—</b></div>
+          <div><span>Afelio</span><b id="aphelion">—</b></div>
+          <div><span>Período sidéreo</span><b id="orbitalPeriod">—</b></div>
+          <div><span>Diámetro medio</span><b id="diameter">—</b></div>
+        </div>
+        <div class="section-caption coordinate-caption">COORDENADAS · J2000 ECLÍPTICA</div>
+        <div class="coordinate-row"><span>Vector heliocéntrico</span><code id="eclipticVector">—</code></div>
+        <div class="coordinate-row"><span>Vector geocéntrico</span><code id="geocentricVector">—</code></div>
+        <div class="coordinate-row"><span>Ascensión recta / decl.</span><code id="equatorialCoordinates">—</code></div>
+        <div class="coordinate-row"><span>Coordenadas visuales</span><code id="apparentStatus">Geométricas · centro a centro</code></div>
+        <div class="section-caption">ELEMENTOS KEPLERIANOS AJUSTADOS</div>
+        <div class="physical-list">
+          <div><span>Semieje mayor</span><b id="semiMajorAxis">—</b></div><div><span>Excentricidad</span><b id="eccentricity">—</b></div>
+          <div><span>Inclinación</span><b id="inclination">—</b></div><div><span>Nodo ascendente Ω</span><b id="ascendingNode">—</b></div>
+          <div><span>Argumento perihelio ω</span><b id="argumentPerihelion">—</b></div><div><span>Anomalía media M</span><b id="meanAnomaly">—</b></div>
+          <div><span>Anomalía excéntrica E</span><b id="eccentricAnomaly">—</b></div><div><span>Anomalía verdadera ν</span><b id="trueAnomaly">—</b></div>
+        </div>
+        <div class="section-caption">ESCALA FÍSICA</div>
+        <div class="physical-list">
+          <div><span>Masa</span><b id="mass">—</b></div><div><span>Radio medio</span><b id="meanRadius">—</b></div>
+          <div><span>Rotación</span><b id="rotationPeriod">—</b></div><div><span>Inclinación axial</span><b id="axialTilt">—</b></div>
+        </div>
+        <div class="object-actions"><button id="compareButton" class="subtle-button" type="button">Comparar selección</button><button id="exportButton" class="subtle-button" type="button">JSON</button><button id="exportCsvButton" class="subtle-button" type="button">CSV</button></div>
+        <div id="comparisonPanel" class="comparison-panel" hidden></div>
+        <div class="source-card"><div class="source-card-heading"><span class="source-mark jpl-mark">JPL</span><span id="modelSource">JPL Solar System Dynamics</span><button id="sourceInfoButton" type="button" aria-label="Detalles del modelo">?</button></div><small id="sourceMetadata">—</small><a id="sourceLink" href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noreferrer">Posiciones y tolerancias ↗</a><a id="physicalSourceLink" href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noreferrer">Datos físicos NASA ↗</a></div>
+      </section>
+
+      <section id="locationPanel" hidden>
+        <div class="panel-heading info-heading"><div><span class="eyebrow">PUNTO TERRESTRE</span><h2 id="locationName">La Plata</h2></div><button id="copyCoordinatesButton" class="round-action" type="button" title="Copiar coordenadas">⌖</button></div>
+        <div class="location-coordinates"><span id="locationLat">—</span><span id="locationLon">—</span></div>
+        <div class="section-caption">ILUMINACIÓN SOLAR GEOMÉTRICA</div>
+        <div class="solar-dial"><div class="dial-track"><i id="solarNeedle"></i></div><div><b id="solarAltitude">—</b><small>ALTURA SOLAR</small></div><div><b id="solarAzimuth">—</b><small>AZIMUT</small></div></div>
+        <div class="sun-state"><span id="illuminationDot"></span><b id="illuminationState">—</b><small id="localTime">—</small></div>
+        <div class="data-grid sun-grid"><div><span>Amanecer</span><b id="sunriseTime">—</b></div><div><span>Atardecer</span><b id="sunsetTime">—</b></div><div><span>Día</span><b id="dayLength">—</b></div><div><span>Crepúsculo civil</span><b id="civilTwilight">—</b></div></div>
+        <div class="section-caption">CAPAS GEOGRÁFICAS DISPONIBLES</div>
+        <div class="layer-card"><div><b>Costas y masas terrestres</b><span id="earthLodLabel">Natural Earth · 1:110m</span></div><button id="lodButton" class="subtle-button" type="button">Cargar detalle 1:10m</button></div>
+        <div class="resolution-note">El acercamiento es continuo. El nivel máximo depende de la geometría local empaquetada; no hay calles, elevación ni fotografía de superficie en este conjunto.</div>
+        <div class="source-card"><div class="source-card-heading"><span id="locationSourceMark" class="source-mark">NE</span><span id="locationSourceTitle">Natural Earth · dominio público</span></div><small id="locationSourceInfo">Cartografía vectorial global. La malla solar y el terminador se recalculan para la fecha actual.</small><a id="locationSourceLink" href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noreferrer">Fuente y atribución ↗</a></div>
+      </section>
+
+      <section id="modulePanel" hidden>
+        <div class="panel-heading info-heading"><div><span class="eyebrow">MÓDULO</span><h2 id="moduleName">Observatorio</h2></div><span id="moduleStatus" class="module-status">EN DESARROLLO</span></div>
+        <div id="moduleContent" class="module-content"></div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="aboutDialog" class="about-dialog">
+    <button id="closeAboutButton" class="dialog-close" type="button" aria-label="Cerrar">×</button>
+    <span class="eyebrow">ASTRA · RELEASE 0.2</span><h2>Un observatorio que muestra su modelo.</h2>
+    <p>Las posiciones planetarias vienen de las fórmulas aproximadas JPL SSD (elementos keplerianos, tablas 1 y 2). No son efemérides integradas DE440/DE441. La ficha indica el intervalo y la incertidumbre nominal del método.</p>
+    <p>Las texturas de planetas son materiales visuales de Solar System Scope / INOVE bajo CC BY 4.0. Algunas zonas sin cobertura se rellenan sintéticamente y los colores están realzados; no sirven para mediciones científicas. La atribución, archivos, fuentes y hashes están en <a href="./assets/textures/manifest.json" target="_blank">manifiesto de texturas</a>.</p>
+    <p>La base geográfica empaquetada es Natural Earth. Su escala no proporciona relieve, calles ni detalle urbano. ASTRA no consulta Horizons desde el navegador porque JPL prohíbe incrustar sus APIs en sitios web.</p>
+    <div class="dialog-actions"><a href="./docs/SCIENTIFIC_MODEL.md" target="_blank">Modelo científico</a><a href="./docs/FEATURE_STATUS.md" target="_blank">Estado de módulos</a><a href="./README.md" target="_blank">Documentación</a></div>
+  </dialog>
+  <script src="./src/vendor/astronomy-engine.browser.min.js"></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

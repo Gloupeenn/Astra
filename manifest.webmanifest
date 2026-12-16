@@ -1,0 +1,11 @@
+{
+  "name": "ASTRA · Observatorio virtual",
+  "short_name": "ASTRA",
+  "description": "Observatorio astronómico 3D estático con datos científicos locales.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07121c",
+  "theme_color": "#07121c",
+  "icons": [{"src":"./assets/astra-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
