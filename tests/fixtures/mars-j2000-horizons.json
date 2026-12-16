@@ -1,0 +1,14 @@
+{
+  "authority": "NASA/JPL Horizons",
+  "target": "Mars (499)",
+  "center": "Sun center (500@10)",
+  "time": "2451545.000000000 JDTDB",
+  "referencePlane": "Ecliptic of J2000.0",
+  "vectorCorrection": "NONE (geometric)",
+  "units": "AU",
+  "position": [1.390715921746351, -0.01341631815101244, -0.03446766277581799],
+  "velocityAuPerDay": [0.000671499502067378, 0.01518724809448758, 0.0003016517720181207],
+  "request": "EPHEM_TYPE=VECTORS&COMMAND=499&CENTER=500@10&TLIST=2451545.0&REF_PLANE=ECLIPTIC&REF_SYSTEM=ICRF&OUT_UNITS=AU-D&VEC_TABLE=2&VEC_CORR=NONE",
+  "retrieved": "2026-12-15",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons.api"
+}

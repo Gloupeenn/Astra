@@ -1,0 +1,65 @@
+{
+  "datasetSnapshotDate": "2026-12-15",
+  "earth": [
+    {
+      "file": "ne_110m_land.geojson",
+      "provider": "Natural Earth",
+      "source": "https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson",
+      "resolution": "1:110m",
+      "license": "Public domain",
+      "sha256": "9E0729EE253CA7D7A5C4AE9395FB1902264C5377C52E224D13DD85010E2835D9",
+      "role": "Offline global coastline and land mask"
+    },
+    {
+      "file": "ne_10m_land.geojson",
+      "provider": "Natural Earth",
+      "source": "https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_land.geojson",
+      "resolution": "1:10m",
+      "license": "Public domain",
+      "sha256": "1AC90796408BC6AD6911D69448485D3C4DBF2190370080368A09976E1C9F7416",
+      "role": "Progressive coastline detail; regional map geometry, not street or terrain data"
+    },
+    {
+      "file": "ne_110m_populated_places.geojson",
+      "provider": "Natural Earth",
+      "source": "https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_populated_places.geojson",
+      "resolution": "1:110m city subset",
+      "license": "Public domain",
+      "sha256": "A86028B083182B68C7620FC6E1A8A47EE547CB9CD2FB62CCBB78BEA786440899",
+      "role": "Place-name search and timezone field when supplied"
+    }
+  ],
+  "astronomy": {
+    "provider": "NASA/JPL Solar System Dynamics",
+    "source": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+    "tables": "Table 1 (1800–2050); Table 2a and 2b (3000 BC–3000 AD)",
+    "snapshotDate": "2026-12-15",
+    "reproduction": "Coefficient arrays are preserved in src/data/planet-elements.js"
+  },
+  "physicalFacts": {
+    "provider": "NASA NSSDCA",
+    "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+    "snapshotDate": "2026-12-15",
+    "notes": "Displayed values are rounded; each body links to its individual fact sheet."
+  },
+  "visualTextures": {
+    "provider": "Solar System Scope / INOVE",
+    "source": "https://www.solarsystemscope.com/textures/",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "manifest": "../assets/textures/manifest.json",
+    "downloadDate": "2026-12-16",
+    "notes": "Visualization maps only; provider notes synthetic fills in unmapped areas and enhanced colors."
+  },
+  "locations": {
+    "laPlata": {
+      "provider": "UNGEGN World Geographical Names Database",
+      "source": "https://ungegn.un.org/dashboard/cities/details?id=3047",
+      "coordinateAuthority": "Instituto Geográfico Nacional de la República Argentina",
+      "latitude": -34.917,
+      "longitude": -57.95,
+      "timezone": "America/Argentina/Buenos_Aires",
+      "notes": "City-center reference coordinate; not a street address or surveyed observer station."
+    }
+  }
+}
